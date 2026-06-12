@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>يومك AI</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    text-align:center;
+}
+
+header{
+    background:#111827;
+    padding:15px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+small{ color:#94a3b8; }
+
+.container{ padding:20px; }
+
+input{
+    padding:12px;
+    width:75%;
+    border:none;
+    border-radius:10px;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.add{ background:#22c55e; color:white; }
+.clear{ background:#ef4444; color:white; }
+
+.task{
+    background:#1f2937;
+    margin:10px auto;
+    padding:10px;
+    width:80%;
+    border-radius:12px;
+}
+
+.task button{
+    background:#ef4444;
+    color:white;
+    float:left;
+}
+
+.box{
+    background:#111827;
+    padding:15px;
+    margin:10px auto;
+    width:85%;
+    border-radius:12px;
+}
+
+footer{
+    margin-top:30px;
+    color:#94a3b8;
+    font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🧠 يومك AI  
+<br>
+<small>✨ صنع بواسطة الباشمهندس فوزي</small>
+</header>
+
+<div class="container">
+
+<h3>📌 سجل يومك</h3>
+
+<input id="taskInput" placeholder="اكتب نشاطك اليومي...">
+
+<br><br>
+
+<button class="add" onclick="addTask()">➕ إضافة</button>
+<button class="clear" onclick="clearTasks()">🗑 مسح الكل</button>
+
+<h3>📊 مهامك</h3>
+<div id="tasks"></div>
+
+<div class="box">
+<h3>🤖 تحليل الذكاء الاصطناعي</h3>
+<p id="analysis">لم يتم التحليل بعد</p>
+</div>
+
+<div class="box">
+<h3>💡 نصائح اليوم</h3>
+<p id="tips">أضف مهامك للحصول على نصائح</p>
+</div>
+
+<h3 id="score">الإنتاجية: 0%</h3>
+
+</div>
+
+<footer>
+✨ يومك AI - نسخة الباشمهندس فوزي
+</footer>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function addTask(){
+    let input = document.getElementById("taskInput");
+    if(input.value.trim() !== ""){
+        tasks.push(input.value);
+        input.value = "";
+        render();
+    }
+}
+
+function deleteTask(i){
+    tasks.splice(i,1);
+    render();
+}
+
+function clearTasks(){
+    tasks = [];
+    render();
+}
+
+function analyze(){
+    let score = Math.min(tasks.length * 10, 100);
+
+    let analysisText = "";
+    let tipsText = "";
+
+    if(tasks.length === 0){
+        analysisText = "لا يوجد بيانات كافية للتحليل";
+        tipsText = "ابدأ بكتابة مهامك اليومية";
+    }
+    else if(score < 40){
+        analysisText = "يومك منخفض الإنتاجية ⚠️";
+        tipsText = "حاول تقليل المشتتات مثل السوشيال ميديا وابدأ بمهام صغيرة";
+    }
+    else if(score < 70){
+        analysisText = "يومك متوسط الإنتاجية 🙂";
+        tipsText = "جيد، لكن حاول تنظيم وقتك أكثر وزيادة المهام المهمة";
+    }
+    else{
+        analysisText = "يومك عالي الإنتاجية 🚀";
+        tipsText = "ممتاز! استمر بنفس الأداء وحافظ على هذا المستوى";
+    }
+
+    document.getElementById("analysis").innerText = analysisText;
+    document.getElementById("tips").innerText = tipsText;
+    document.getElementById("score").innerText = "الإنتاجية: " + score + "%";
+}
+
+function render(){
+    let container = document.getElementById("tasks");
+    container.innerHTML = "";
+
+    tasks.forEach((t,i)=>{
+        container.innerHTML += `
+        <div class="task">
+            ${t}
+            <button onclick="deleteTask(${i})">حذف</button>
+        </div>
+        `;
+    });
+
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    analyze();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
